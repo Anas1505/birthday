@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#c9b8e4">
+  <meta name="description" content="A little tulip garden made for Malika's birthday on 20 December.">
+  <title>A Little Garden for Malika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#open-button">Skip to invitation</a>
+
+  <canvas id="atmosphere" class="atmosphere" aria-hidden="true"></canvas>
+
+  <div class="music-controls" id="music-controls" role="region" aria-label="Music controls">
+    <button class="music-btn" id="music-btn" type="button" aria-pressed="false" title="Music is optional">
+      <span class="music-icon" aria-hidden="true"></span>
+      <span id="music-label">Arijit Singh · Chime</span>
+    </button>
+    <button class="mute-btn" id="mute-btn" type="button" aria-pressed="false" aria-label="Mute music" title="Mute">
+      <svg class="mute-svg" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+        <path class="vol-on" d="M11 5L6 9H2v6h4l5 4V5zm4.5 3.5a5 5 0 010 7m2.8-9.8a9 9 0 010 12.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="vol-off" d="M22 9l-6 6m0-6l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <main>
+    <!-- Stage 1: Welcome screen (nickname hidden until after opening) -->
+    <section class="stage is-active" id="stage-open" aria-label="Invitation">
+      <div class="tulip-silhouettes" aria-hidden="true">
+        <svg class="sil sil-left" viewBox="0 0 220 420" fill="none">
+          <path d="M110 410 C106 310, 114 235, 110 150" stroke="currentColor" stroke-width="1.6" opacity="0.34"/>
+          <path d="M110 340 C70 295, 42 250, 56 195 C80 232, 98 282, 110 340Z" fill="currentColor" opacity="0.08"/>
+          <path d="M110 305 C146 266, 172 222, 160 170 C138 208, 122 256, 110 305Z" fill="currentColor" opacity="0.07"/>
+          <path d="M110 155 C78 148, 66 106, 78 62 C92 78, 102 104, 110 155Z" fill="currentColor" opacity="0.11"/>
+          <path d="M110 155 C142 148, 154 106, 142 62 C128 78, 118 104, 110 155Z" fill="currentColor" opacity="0.11"/>
+          <path d="M110 155 C86 138, 86 86, 110 44 C134 86, 134 138, 110 155Z" fill="currentColor" opacity="0.14"/>
+        </svg>
+        <svg class="sil sil-right" viewBox="0 0 220 420" fill="none">
+          <path d="M110 410 C114 312, 106 238, 110 162" stroke="currentColor" stroke-width="1.5" opacity="0.32"/>
+          <path d="M110 345 C148 302, 174 258, 162 204 C138 242, 122 290, 110 345Z" fill="currentColor" opacity="0.08"/>
+          <path d="M110 310 C74 274, 50 232, 62 184 C84 220, 98 264, 110 310Z" fill="currentColor" opacity="0.07"/>
+          <path d="M110 166 C80 158, 70 118, 82 78 C95 94, 104 118, 110 166Z" fill="currentColor" opacity="0.11"/>
+          <path d="M110 166 C140 158, 150 118, 138 78 C125 94, 116 118, 110 166Z" fill="currentColor" opacity="0.11"/>
+          <path d="M110 166 C88 148, 88 100, 110 60 C132 100, 132 148, 110 166Z" fill="currentColor" opacity="0.14"/>
+        </svg>
+      </div>
+
+      <div class="stage-card glass-card">
+        <p class="eyebrow">20 December</p>
+        <h1>A Little Garden<br><em>for Malika</em></h1>
+        <p class="lede">
+          I wanted to give you something quiet, soft, and made from scratch —
+          a small world of tulips waiting just for you.
+        </p>
+        <button class="btn" id="open-button" type="button">
+          Open your little surprise
+        </button>
+      </div>
+    </section>
+
+    <!-- Stage 2: Nickname reveal -->
+    <section class="stage" id="stage-reveal" aria-hidden="true" aria-label="A name, just for you">
+      <div class="stage-card glass-card">
+        <p class="eyebrow reveal-item">and this part is only yours</p>
+        <h2 class="reveal-title">
+          <span class="reveal-greeting">Happy Birthday,</span><br>
+          <em id="nickname" class="reveal-nickname">Gaybengali!</em>
+        </h2>
+        <p class="lede reveal-item reveal-delay">
+          I saved that name for the moment the garden opened.
+          Step inside — every tulip here blooms from thousands of tiny lines and points.
+        </p>
+        <button class="btn reveal-item reveal-delay-2" id="enter-garden" type="button">
+          Enter your garden
+        </button>
+      </div>
+    </section>
+
+    <!-- Stage 3: Interactive point-line tulip garden -->
+    <section class="stage stage-garden" id="stage-garden" aria-hidden="true" aria-label="Tulip garden">
+      <canvas id="garden-canvas"></canvas>
+
+      <header class="garden-top">
+        <p class="eyebrow light">a garden of tulips</p>
+        <h2>Welcome home, <em>Gaybengali</em></h2>
+      </header>
+
+      <p class="garden-hint" id="garden-hint">Tap the earth to grow another tulip</p>
+
+      <div class="garden-meta" aria-live="polite">
+        <span id="flower-count">4</span>
+        <span>/</span>
+        <span id="flower-max">18</span>
+        <span>tulips</span>
+      </div>
+
+      <div class="garden-actions">
+        <button class="btn ghost" id="open-treats" type="button">A little table for you</button>
+        <button class="btn ghost" id="open-letter" type="button">A note I wrote for you</button>
+      </div>
+    </section>
+
+    <!-- Stage 4: Birthday treats & favourite food -->
+    <section class="stage stage-treats" id="stage-treats" aria-hidden="true" aria-label="Birthday dessert table and favourite food">
+      <header class="treats-top">
+        <p class="eyebrow">your favourite things, waiting on the table</p>
+        <h2>Something delicious, <em>Gaybengali</em></h2>
+        <div class="table-tabs" role="tablist" aria-label="Choose sweets or food">
+          <button class="tab-pill is-active" id="tab-sweets" type="button" role="tab" aria-selected="true">Sweet Treats</button>
+          <button class="tab-pill" id="tab-food" type="button" role="tab" aria-selected="false">Favourite Food</button>
+        </div>
+      </header>
+
+      <div class="dessert-table" id="panel-sweets" role="tabpanel" aria-labelledby="tab-sweets">
+        <button class="treat treat-ice" type="button" aria-label="Butterscotch and vanilla ice cream">
+          <canvas id="ice-canvas"></canvas>
+          <span class="treat-label">Vanilla &amp; Butterscotch</span>
+        </button>
+        <button class="treat treat-cake" type="button" aria-label="Chocolate fudge birthday cake — click to blow out or relight candles">
+          <canvas id="cake-canvas"></canvas>
+          <span class="treat-label">Chocolate Fudge Cake</span>
+        </button>
+        <button class="treat treat-teddy" type="button" aria-label="Baby yellow plush teddy bear">
+          <canvas id="teddy-canvas"></canvas>
+          <span class="treat-label">Baby-Yellow Teddy</span>
+        </button>
+      </div>
+
+      <div class="dessert-table food-table" id="panel-food" role="tabpanel" aria-labelledby="tab-food" hidden>
+        <button class="treat treat-momos" type="button" aria-label="Steamed momos with red chili chutney">
+          <canvas id="momos-canvas"></canvas>
+          <span class="treat-label">Steamed Momos</span>
+        </button>
+        <button class="treat treat-biryani" type="button" aria-label="Fragrant saffron biryani with spices and herbs">
+          <canvas id="biryani-canvas"></canvas>
+          <span class="treat-label">Fragrant Biryani</span>
+        </button>
+        <button class="treat treat-pasta" type="button" aria-label="Creamy pink sauce pasta">
+          <canvas id="pasta-canvas"></canvas>
+          <span class="treat-label">Pink Sauce Pasta</span>
+        </button>
+      </div>
+
+      <p class="whisper treat-whisper" id="treat-whisper" hidden></p>
+      <p class="pizza-line" id="table-caption">Tap the treats or candle flames — and yes, this cake survived the oven unlike that legendary pizza.</p>
+
+      <div class="treats-actions">
+        <button class="btn ghost" id="back-garden" type="button">Back to the garden</button>
+        <button class="btn" id="open-companions" type="button">Cat &amp; Shinchan corner</button>
+        <button class="btn ghost" id="open-letter-treats" type="button">A note I wrote for you</button>
+      </div>
+    </section>
+
+    <!-- Stage 5: Little Cat & Shinchan Corner -->
+    <section class="stage stage-companions" id="stage-companions" aria-hidden="true" aria-label="Little cat and Shinchan corner">
+      <header class="treats-top">
+        <p class="eyebrow">two cheerful companions</p>
+        <h2>Soft paws &amp; silly grins, <em>Gaybengali</em></h2>
+      </header>
+
+      <div class="companions-grid">
+        <div class="companion-slot">
+          <button class="treat companion-card" type="button" aria-label="Interactive animated cat — tap to pet">
+            <canvas id="cat-canvas"></canvas>
+            <span class="treat-label">Her Little Cat · Tap to pet</span>
+          </button>
+        </div>
+
+        <div class="companion-slot">
+          <button class="treat companion-card" type="button" aria-label="Shinchan-inspired playful cartoon character — tap for a surprise">
+            <canvas id="shinchan-canvas"></canvas>
+            <span class="treat-label">Shinchan Corner</span>
+          </button>
+          <button class="surprise-mini" id="shinchan-surprise-btn" type="button">Tap for a silly surprise</button>
+        </div>
+      </div>
+
+      <p class="whisper companion-whisper" id="companion-whisper" hidden></p>
+
+      <div class="companions-actions">
+        <button class="btn ghost" id="back-treats-companions" type="button">Back to treats &amp; food</button>
+        <button class="btn" id="open-china" type="button">Dream trip to China</button>
+        <button class="btn ghost" id="open-letter-companions" type="button">A note I wrote for you</button>
+      </div>
+    </section>
+
+    <!-- Stage 6: Dream Destination — China Postcard -->
+    <section class="stage stage-china" id="stage-china" aria-hidden="true" aria-label="A Little Dream Trip to China">
+      <header class="treats-top china-top">
+        <p class="eyebrow">a dream destination waiting for you</p>
+        <h2>A Little Dream Trip to <em>China</em></h2>
+      </header>
+
+      <div class="postcard-shell">
+        <div class="postcard-stamp" aria-hidden="true">20 DEC · WISH</div>
+        <div class="postcard-canvas-wrap">
+          <canvas id="china-canvas" aria-label="Interactive China dream postcard with the Great Wall, red lanterns, traditional garden pavilion, arched moon bridge, misty mountains, and night city lights"></canvas>
+        </div>
+        <div class="postcard-footer">
+          <p class="postcard-wish">May one day bring you closer to every beautiful place you've dreamed of visiting.</p>
+          <p class="postcard-hint" id="china-hint">Tap the twilight sky to send up a glowing lantern</p>
+        </div>
+      </div>
+
+      <div class="china-actions">
+        <button class="btn ghost" id="back-companions" type="button">Back to Cat &amp; Shinchan</button>
+        <button class="btn" id="open-letter-china" type="button">A note I wrote for you</button>
+        <button class="btn ghost" id="back-garden-china" type="button">Back to the garden</button>
+      </div>
+    </section>
+
+    <!-- Stage 6: Secret Final Surprise -->
+    <section class="stage stage-finale" id="stage-finale" aria-hidden="true" aria-label="Final birthday surprise">
+      <canvas id="finale-canvas"></canvas>
+
+      <div class="finale-overlay">
+        <div class="finale-card">
+          <p class="eyebrow light">20 December · A Final Wish</p>
+          <h2 class="finale-title">Happy Birthday, <em>Malika</em></h2>
+          <p id="secret-body" class="secret-body"></p>
+          <div class="finale-actions">
+            <button class="btn ghost" id="close-secret" type="button">Return to the garden</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stage 5: Personal birthday message -->
+  <div class="overlay" id="letter-overlay" hidden>
+    <article class="letter" role="dialog" aria-modal="true" aria-labelledby="letter-title" tabindex="-1">
+      <p class="eyebrow">for 20 December</p>
+      <h2 id="letter-title">Dear Malika,</h2>
+     
+      <div class="letter-footer">
+        <button class="secret-bud" id="secret-bud" type="button" title="Open your final surprise">
+          <span class="bud-glow" aria-hidden="true"></span>
+          <span>Open your final surprise</span>
+        </button>
+        <button class="btn ghost-dark" id="close-letter" type="button">Back to the garden</button>
+      </div>
+    </article>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
