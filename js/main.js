@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { createAtmosphere, showStage } from "./animations.js";
 import { createGarden } from "./flowers.js";
+import { createFinaleBouquet } from "./finaleBouquet.js";
 import { createMusicPlayer } from "./music.js";
 import { createTreats } from "./treats.js";
 import { createFoods } from "./foods.js";
@@ -40,9 +41,15 @@ const chinaHint = document.getElementById("china-hint");
 
 const musicBtn = document.getElementById("music-btn");
 const muteBtn = document.getElementById("mute-btn");
+const finaleMusicBtn = document.getElementById("finale-music-btn");
+const finaleMusicLabel = document.getElementById("finale-music-label");
 const gardenCanvas = document.getElementById("garden-canvas");
 const finaleCanvas = document.getElementById("finale-canvas");
 const finaleCard = document.querySelector(".finale-card");
+const openSurpriseModalBtn = document.getElementById("open-surprise-modal");
+const surpriseModal = document.getElementById("surprise-modal");
+const closeSurpriseX = document.getElementById("close-surprise-x");
+const closeSurpriseBtn = document.getElementById("close-surprise-btn");
 
 let activeStage = "stage-open";
 let activeTableTab = "sweets";
@@ -54,15 +61,16 @@ const garden = createGarden(gardenCanvas, {
   maxEl: document.getElementById("flower-max")
 });
 
-const finale = createGarden(finaleCanvas, {
-  preset: "bouquet",
+const finale = createFinaleBouquet(finaleCanvas, {
   onBloomComplete() {
     if (finaleCard) finaleCard.classList.add("is-revealed");
   }
 });
 
-createMusicPlayer({
+const music = createMusicPlayer({
   playBtn: musicBtn,
+  secondaryPlayBtn: finaleMusicBtn,
+  secondaryLabel: finaleMusicLabel,
   muteBtn,
   label: document.getElementById("music-label"),
   playlist: CONFIG.playlist
@@ -111,7 +119,7 @@ const china = createChinaPostcard({
   }
 });
 
-secretBody.textContent = CONFIG.secretMessage;
+if (secretBody) secretBody.textContent = CONFIG.secretMessage;
 
 function stopInactiveRenderers() {
   garden.pause();
@@ -230,26 +238,75 @@ closeLetter.addEventListener("click", () => {
   letterOverlay.hidden = true;
 });
 
+function openSurpriseModal() {
+  if (!surpriseModal) return;
+  surpriseModal.hidden = false;
+  finale.setPaused(true);
+  requestAnimationFrame(() => {
+    surpriseModal.classList.add("is-open");
+    const dlg = surpriseModal.querySelector(".surprise-dialog");
+    if (dlg) {
+      dlg.scrollTop = 0;
+      dlg.focus({ preventScroll: true });
+    }
+  });
+}
+
+function closeSurpriseModal() {
+  if (!surpriseModal || surpriseModal.hidden) return;
+  surpriseModal.classList.remove("is-open");
+  surpriseModal.hidden = true;
+  if (activeStage === "stage-finale") {
+    finale.setPaused(false);
+  }
+}
+
 secretBud.addEventListener("click", () => {
   letterOverlay.hidden = true;
   stopInactiveRenderers();
   if (finaleCard) finaleCard.classList.remove("is-revealed");
   goTo("stage-finale");
+  music.enterFinale({
+    src: "assets/music/final-surprise.mp3",
+    title: "Final surprise · Playing"
+  });
   finale.start();
 });
 
 closeSecret.addEventListener("click", () => {
+  closeSurpriseModal();
   stopInactiveRenderers();
+  music.exitFinale();
   goTo("stage-garden");
   garden.resume();
 });
+
+if (openSurpriseModalBtn) {
+  openSurpriseModalBtn.addEventListener("click", openSurpriseModal);
+}
+if (closeSurpriseX) {
+  closeSurpriseX.addEventListener("click", closeSurpriseModal);
+}
+if (closeSurpriseBtn) {
+  closeSurpriseBtn.addEventListener("click", closeSurpriseModal);
+}
+if (surpriseModal) {
+  surpriseModal.addEventListener("click", (e) => {
+    if (e.target === surpriseModal) closeSurpriseModal();
+  });
+}
 
 letterOverlay.addEventListener("click", (e) => {
   if (e.target === letterOverlay) letterOverlay.hidden = true;
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !letterOverlay.hidden) {
+  if (e.key !== "Escape") return;
+  if (surpriseModal && !surpriseModal.hidden) {
+    closeSurpriseModal();
+    return;
+  }
+  if (!letterOverlay.hidden) {
     letterOverlay.hidden = true;
   }
 });

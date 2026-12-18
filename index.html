@@ -19,7 +19,7 @@
   <div class="music-controls" id="music-controls" role="region" aria-label="Music controls">
     <button class="music-btn" id="music-btn" type="button" aria-pressed="false" title="Music is optional">
       <span class="music-icon" aria-hidden="true"></span>
-      <span id="music-label">Arijit Singh · Chime</span>
+      <span id="music-label">Song</span>
     </button>
     <button class="mute-btn" id="mute-btn" type="button" aria-pressed="false" aria-label="Mute music" title="Mute">
       <svg class="mute-svg" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
@@ -56,7 +56,7 @@
         <h1>A Little Garden<br><em>for Malika</em></h1>
         <p class="lede">
           I wanted to give you something quiet, soft, and made from scratch —
-          a small world of tulips waiting just for you.
+          a small world of tulips. (kyuki aapne kaha tha)
         </p>
         <button class="btn" id="open-button" type="button">
           Open your little surprise
@@ -74,7 +74,7 @@
         </h2>
         <p class="lede reveal-item reveal-delay">
           I saved that name for the moment the garden opened.
-          Step inside — every tulip here blooms from thousands of tiny lines and points.
+          Step inside — bike wala nahi SAMNE KHADE REHNE!
         </p>
         <button class="btn reveal-item reveal-delay-2" id="enter-garden" type="button">
           Enter your garden
@@ -91,7 +91,7 @@
         <h2>Welcome home, <em>Gaybengali</em></h2>
       </header>
 
-      <p class="garden-hint" id="garden-hint">Tap the earth to grow another tulip</p>
+      <p class="garden-hint" id="garden-hint">Tap the earth (screen) to grow another tulip</p>
 
       <div class="garden-meta" aria-live="polite">
         <span id="flower-count">4</span>
@@ -102,7 +102,7 @@
 
       <div class="garden-actions">
         <button class="btn ghost" id="open-treats" type="button">A little table for you</button>
-        <button class="btn ghost" id="open-letter" type="button">A note I wrote for you</button>
+        <button class="btn ghost" id="open-letter" type="button">A note (A)I wrote for you</button>
       </div>
     </section>
 
@@ -153,7 +153,7 @@
       <div class="treats-actions">
         <button class="btn ghost" id="back-garden" type="button">Back to the garden</button>
         <button class="btn" id="open-companions" type="button">Cat &amp; Shinchan corner</button>
-        <button class="btn ghost" id="open-letter-treats" type="button">A note I wrote for you</button>
+        <button class="btn ghost" id="open-letter-treats" type="button">A note (A)I wrote for you</button>
       </div>
     </section>
 
@@ -186,7 +186,7 @@
       <div class="companions-actions">
         <button class="btn ghost" id="back-treats-companions" type="button">Back to treats &amp; food</button>
         <button class="btn" id="open-china" type="button">Dream trip to China</button>
-        <button class="btn ghost" id="open-letter-companions" type="button">A note I wrote for you</button>
+        <button class="btn ghost" id="open-letter-companions" type="button">A note (A)I wrote for you</button>
       </div>
     </section>
 
@@ -210,7 +210,7 @@
 
       <div class="china-actions">
         <button class="btn ghost" id="back-companions" type="button">Back to Cat &amp; Shinchan</button>
-        <button class="btn" id="open-letter-china" type="button">A note I wrote for you</button>
+        <button class="btn" id="open-letter-china" type="button">A note (A)I wrote for you</button>
         <button class="btn ghost" id="back-garden-china" type="button">Back to the garden</button>
       </div>
     </section>
@@ -221,32 +221,110 @@
 
       <div class="finale-overlay">
         <div class="finale-card">
-          <p class="eyebrow light">20 December · A Final Wish</p>
-          <h2 class="finale-title">Happy Birthday, <em>Malika</em></h2>
-          <p id="secret-body" class="secret-body"></p>
+          <p class="eyebrow light">20 December · For Malika</p>
+          <h2 class="finale-title">A Little Bouquet, <em>AAP K LIYE!!</em></h2>
+          <p class="secret-body">
+            I don't know kya sahi lagega tujhe around "tulip". So I made you a little garden.
+          </p>
+          <p class="surprise-invite">Oye!!… before you leave, woh last surprise open kr.</p>
           <div class="finale-actions">
+            <button class="btn" id="open-surprise-modal" type="button">One last surprise</button>
+            <button class="btn ghost" id="finale-music-btn" type="button" aria-pressed="false">
+              <span id="finale-music-label">Play song</span>
+            </button>
             <button class="btn ghost" id="close-secret" type="button">Return to the garden</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Surprise Image Modal -->
+      <div class="overlay surprise-modal" id="surprise-modal" hidden>
+        <div class="surprise-dialog" role="dialog" aria-modal="true" aria-labelledby="surprise-modal-title" tabindex="-1">
+          <button class="surprise-close-x" id="close-surprise-x" type="button" aria-label="Close surprise image">&times;</button>
+          <p class="eyebrow" id="surprise-modal-title"></p>
+          <div class="surprise-frame">
+            <img src="assets/images/malika-surprise.jpeg" alt="Playful birthday surprise photo for Malika" class="surprise-photo">
+          </div>
+          <p class="surprise-caption">
+            Official Birthday Security Squad — carrying the whole celebration (NEED 2 KINDER JOY IN EXCHANGE).
+          </p>
+          <button class="btn ghost-dark" id="close-surprise-btn" type="button">Close</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Stage 5: Personal birthday message -->
-  <div class="overlay" id="letter-overlay" hidden>
-    <article class="letter" role="dialog" aria-modal="true" aria-labelledby="letter-title" tabindex="-1">
-      <p class="eyebrow">for 20 December</p>
-      <h2 id="letter-title">Dear Malika,</h2>
-     
-      <div class="letter-footer">
-        <button class="secret-bud" id="secret-bud" type="button" title="Open your final surprise">
-          <span class="bud-glow" aria-hidden="true"></span>
-          <span>Open your final surprise</span>
-        </button>
-        <button class="btn ghost-dark" id="close-letter" type="button">Back to the garden</button>
-      </div>
-    </article>
-  </div>
+  
+<!-- Stage 5: Personal birthday message -->
+<div class="overlay" id="letter-overlay" hidden>
+  <article class="letter" role="dialog" aria-modal="true" aria-labelledby="letter-title" tabindex="-1">
+
+    <p class="eyebrow">for 20 December</p>
+
+    <h2 id="letter-title">Dear Malika,</h2>
+
+    <div class="letter-content">
+
+      <p>
+        First of all, HAPPY BIRTHDAY, GAYBENGALI!!
+        Congratulations on completing another year and being
+        22-year-old geezer.
+      </p>
+
+      <p>
+        I could have bought you something, but then I thought...
+        why buy a gift when jeb khali aur khanjus k liye, so
+        drawing thousands of tiny lines, making flowers bloom
+        and probably breaking my laptop in the process?
+        You're welcome. 
+      </p>
+
+      <p>
+        One thing, though. I still haven't forgotten the pizza
+        incident. Some people make history. Some people make
+        memories. You apparently make charcoal.
+        Please stay away from the kitchen until further notice.
+        (I COOK BETTER. No lies)
+      </p>
+
+      <p>
+        Jokes aside, I'm genuinely glad to have you as a friend.
+        Thank you for all the random conversations, ridiculous
+        moments, laughs and memories. I hope this new year of
+        your life brings you happiness, confidence, adventures
+        (new job) and countless reasons to smile.
+      </p>
+
+      <p class="letter-signoff">
+        Anyway, itna sab 5 marks k liye likha hoon. 😭😭
+        Full marks dena, handwriting toh digital hai.
+      </p>
+
+      <p class="letter-signoff">
+        Happy Birthday once again, Malika! 💗
+        <br>
+        Your handsome, tall, funny, charismatic 
+        (and extremely humble) friend,
+        <br>
+        Anas
+      </p>
+
+    </div>
+
+    <div class="letter-footer">
+      <button class="secret-bud" id="secret-bud" type="button" title="Open your final surprise">
+        <span class="bud-glow" aria-hidden="true"></span>
+        <span>Open your final surprise</span>
+      </button>
+
+      <button class="btn ghost-dark" id="close-letter" type="button">
+        Back to the garden
+      </button>
+    </div>
+
+  </article>
+</div>
+
 
   <script type="module" src="js/main.js"></script>
 </body>

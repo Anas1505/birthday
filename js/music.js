@@ -1,21 +1,25 @@
 /**
- * Optional music player for Malika's birthday garden.
- * - Never autoplays; starts only on user click.
- * - Supports local Arijit Singh tracks configured in js/config.js.
- * - Includes an explicit Mute / Unmute toggle alongside Play / Pause.
- * - When no local audio file is configured yet, provides a gentle Web Audio
- *   pastel chime fallback so controls remain testable without copyrighted files.
+ * Shared optional music player for Malika's birthday garden.
+ * - Never autoplays uninvited; starts only from user interaction.
+ * - Supports local Arijit Singh tracks configured in js/config.js (with soft Web Audio chime fallback).
+ * - Cleanly switches to a dedicated finale track (assets/music/final-surprise.mp3) on the final page,
+ *   stopping/pausing any previous track first so two songs never play simultaneously.
+ * - Prevents duplicate Audio instances or overlapping playback on repeated clicks/navigation.
  */
 
-export function createMusicPlayer({ playBtn, muteBtn, label, playlist }) {
+export function createMusicPlayer({ playBtn, secondaryPlayBtn, secondaryLabel, muteBtn, label, playlist }) {
   const tracks = (playlist || []).filter((t) => t && t.src);
   let index = 0;
   let audio = null;
+  let finaleAudio = null;
+  let inFinale = false;
+  let finaleTitle = "Final surprise song";
   let usingFallback = tracks.length === 0;
   let isPlaying = false;
   let isMuted = false;
+  let playLock = false;
 
-  // Soft Web Audio music-box chime fallback (only used if playlist is empty)
+  // Soft Web Audio music-box chime fallback (when playlist is empty on earlier pages)
   let ac = null;
   let masterGain = null;
   let chimeTimer = 0;
@@ -29,6 +33,13 @@ export function createMusicPlayer({ playBtn, muteBtn, label, playlist }) {
   function updateUI() {
     playBtn.classList.toggle("is-playing", isPlaying);
     playBtn.setAttribute("aria-pressed", String(isPlaying));
+    if (secondaryPlayBtn) {
+      secondaryPlayBtn.classList.toggle("is-playing", isPlaying);
+      secondaryPlayBtn.setAttribute("aria-pressed", String(isPlaying));
+    }
+    if (secondaryLabel) {
+      secondaryLabel.textContent = isPlaying ? "Pause song" : "Play song";
+    }
     if (muteBtn) {
       muteBtn.classList.toggle("is-muted", isMuted);
       muteBtn.setAttribute("aria-pressed", String(isMuted));
@@ -51,7 +62,7 @@ export function createMusicPlayer({ playBtn, muteBtn, label, playlist }) {
     }
     clearInterval(chimeTimer);
     const playNote = () => {
-      if (!isPlaying || !ac || !masterGain) return;
+      if (!isPlaying || inFinale || !ac || !masterGain) return;
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const env = ac.createGain();
@@ -76,8 +87,28 @@ export function createMusicPlayer({ playBtn, muteBtn, label, playlist }) {
     chimeTimer = 0;
   }
 
+  function stopMainAudio() {
+    stopChime();
+    if (audio && !audio.paused) {
+      audio.pause();
+    }
+  }
+
+  function stopFinaleAudio(resetTime = false) {
+    if (finaleAudio) {
+      if (!finaleAudio.paused) finaleAudio.pause();
+      if (resetTime) {
+        try {
+          finaleAudio.currentTime = 0;
+        } catch {
+          // ignore if metadata not loaded yet
+        }
+      }
+    }
+  }
+
   if (usingFallback) {
-    setLabel("Arijit Singh · Chime");
+    setLabel("Song");
     playBtn.title = "Optional soft chime (add Arijit Singh MP3s in assets/music/ & js/config.js)";
   } else {
     audio = new Audio();
@@ -88,12 +119,15 @@ export function createMusicPlayer({ playBtn, muteBtn, label, playlist }) {
 
     audio.addEventListener("error", () => {
       usingFallback = true;
-      isPlaying = false;
-      setLabel("Arijit Singh · Chime");
-      updateUI();
+      if (!inFinale) {
+        isPlaying = false;
+        setLabel("Song");
+        updateUI();
+      }
     });
 
     audio.addEventListener("ended", () => {
+      if (inFinale) return;
       if (tracks.length < 2) {
         isPlaying = false;
         setLabel(tracks[0].title || "Play music");
@@ -108,43 +142,77 @@ export function createMusicPlayer({ playBtn, muteBtn, label, playlist }) {
     });
   }
 
-  playBtn.addEventListener("click", async () => {
-    if (usingFallback) {
-      if (!isPlaying) {
-        isPlaying = startChime();
-        setLabel(isPlaying ? "Soft chime playing" : "Audio unavailable");
+  async function toggle() {
+    if (playLock) return;
+    playLock = true;
+    try {
+      if (inFinale && finaleAudio) {
+        stopMainAudio();
+        if (finaleAudio.paused) {
+          finaleAudio.muted = isMuted;
+          try {
+            await finaleAudio.play();
+            isPlaying = true;
+            setLabel(finaleTitle);
+          } catch {
+            isPlaying = false;
+            setLabel("Tap to play song");
+          }
+        } else {
+          finaleAudio.pause();
+          isPlaying = false;
+          setLabel("Play final song");
+        }
+        updateUI();
+        return;
+      }
+
+      stopFinaleAudio();
+      if (usingFallback) {
+        if (!isPlaying) {
+          isPlaying = startChime();
+          setLabel(isPlaying ? "Soft chime playing" : "Audio unavailable");
+        } else {
+          isPlaying = false;
+          stopChime();
+          setLabel("Song");
+        }
+        updateUI();
+        return;
+      }
+
+      if (!audio) return;
+      if (audio.paused) {
+        try {
+          audio.muted = isMuted;
+          await audio.play();
+          isPlaying = true;
+          setLabel(tracks[index].title || "Playing");
+        } catch {
+          isPlaying = false;
+          setLabel("Tap again to play");
+        }
       } else {
+        audio.pause();
         isPlaying = false;
-        stopChime();
-        setLabel("Arijit Singh · Chime");
+        setLabel(tracks[index].title || "Paused");
       }
       updateUI();
-      return;
+    } finally {
+      playLock = false;
     }
+  }
 
-    if (!audio) return;
-    if (audio.paused) {
-      try {
-        audio.muted = isMuted;
-        await audio.play();
-        isPlaying = true;
-        setLabel(tracks[index].title || "Playing");
-      } catch {
-        isPlaying = false;
-        setLabel("Tap again to play");
-      }
-    } else {
-      audio.pause();
-      isPlaying = false;
-      setLabel(tracks[index].title || "Paused");
-    }
-    updateUI();
-  });
+  playBtn.addEventListener("click", toggle);
+  if (secondaryPlayBtn) {
+    secondaryPlayBtn.addEventListener("click", toggle);
+  }
 
   if (muteBtn) {
     muteBtn.addEventListener("click", () => {
       isMuted = !isMuted;
       if (audio) audio.muted = isMuted;
+      if (finaleAudio) finaleAudio.muted = isMuted;
       if (masterGain && ac) {
         masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.08, ac.currentTime, 0.05);
       }
@@ -155,10 +223,56 @@ export function createMusicPlayer({ playBtn, muteBtn, label, playlist }) {
   updateUI();
 
   return {
+    async enterFinale({ src, title = "Final surprise song" }) {
+      const wasPlaying = isPlaying;
+      stopMainAudio();
+      inFinale = true;
+      finaleTitle = title;
+
+      if (!finaleAudio) {
+        finaleAudio = new Audio();
+        finaleAudio.preload = "auto";
+        finaleAudio.loop = true;
+        finaleAudio.src = src;
+        finaleAudio.addEventListener("error", () => {
+          isPlaying = false;
+          setLabel("Audio unavailable");
+          updateUI();
+        });
+      } else if (finaleAudio.getAttribute("data-src") !== src) {
+        finaleAudio.src = src;
+      }
+      finaleAudio.setAttribute("data-src", src);
+      finaleAudio.muted = isMuted;
+
+      if (wasPlaying) {
+        try {
+          await finaleAudio.play();
+          isPlaying = true;
+          setLabel(finaleTitle);
+        } catch {
+          isPlaying = false;
+          setLabel("Play final song");
+        }
+      } else {
+        isPlaying = false;
+        setLabel("Play final song");
+      }
+      updateUI();
+    },
+
+    exitFinale() {
+      stopFinaleAudio(true);
+      inFinale = false;
+      isPlaying = false;
+      setLabel(usingFallback ? "Song" : tracks[index].title || "Play music");
+      updateUI();
+    },
+
     pause() {
       isPlaying = false;
-      if (audio && !audio.paused) audio.pause();
-      stopChime();
+      stopMainAudio();
+      stopFinaleAudio(false);
       updateUI();
     }
   };
